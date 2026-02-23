@@ -1,0 +1,158 @@
+--[[
+    ENTIDADE 1980 - VERSION 40 (FEVEREIRO 2026)
+    - COMPATIBILIDADE: PhysX 6.0 Engine
+    - PASSWORD: entidade1980
+    - SISTEMA: Neutral Speed & Jump (Respeita o Jogo)
+    - VISUAL: ForceField God Block
+--]]
+
+local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+-- --- INTERFACE EVOLUTION 2026 ---
+local UI = Instance.new("ScreenGui", game.CoreGui)
+UI.Name = "Entidade1980_V40"
+
+local Main = Instance.new("Frame", UI)
+Main.Size = UDim2.new(0, 250, 0, 230)
+Main.Position = UDim2.new(0.5, -125, 0.3, 0)
+Main.BackgroundColor3 = Color3.fromRGB(10, 0, 20) -- Roxo Profundo 2026
+Main.Visible = false
+Main.Active = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+
+local Glow = Instance.new("ImageLabel", Main) -- Brilho de borda
+Glow.Size = UDim2.new(1.1, 0, 1.1, 0)
+Glow.Position = UDim2.new(-0.05, 0, -0.05, 0)
+Glow.BackgroundTransparency = 1
+Glow.Image = "rbxassetid://13160452175" -- Efeito de Neon Shadow
+Glow.ImageColor3 = Color3.fromRGB(0, 255, 200)
+Glow.ZIndex = 0
+
+-- Botão de Reabrir
+local OpenBtn = Instance.new("TextButton", UI)
+OpenBtn.Size = UDim2.new(0, 70, 0, 30)
+OpenBtn.Position = UDim2.new(0, 15, 0, 15)
+OpenBtn.Text = "ENTIDADE"
+OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 255, 180)
+OpenBtn.TextColor3 = Color3.new(0, 0, 0)
+OpenBtn.Visible = false
+Instance.new("UICorner", OpenBtn)
+
+-- --- LOGIN SYSTEM ---
+local Login = Instance.new("Frame", UI)
+Login.Size = UDim2.new(0, 250, 0, 160)
+Login.Position = UDim2.new(0.5, -125, 0.4, 0)
+Login.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Instance.new("UICorner", Login)
+
+local Pass = Instance.new("TextBox", Login)
+Pass.Size = UDim2.new(0.8, 0, 0, 45)
+Pass.Position = UDim2.new(0.1, 0, 0.2, 0)
+Pass.PlaceholderText = "SENHA..."
+Pass.Text = ""
+Pass.TextPassword3 = true
+Pass.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Pass.TextColor3 = Color3.new(1, 1, 1)
+
+local LoginBtn = Instance.new("TextButton", Login)
+LoginBtn.Size = UDim2.new(0.8, 0, 0, 45)
+LoginBtn.Position = UDim2.new(0.1, 0, 0.6, 0)
+LoginBtn.Text = "ACESSO 2026"
+LoginBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+Instance.new("UICorner", LoginBtn)
+
+LoginBtn.MouseButton1Click:Connect(function()
+    if Pass.Text == "entidade1980" then
+        Login:Destroy()
+        Main.Visible = true
+        OpenBtn.Visible = true
+    end
+end)
+
+-- --- LÓGICA DE MOVIMENTO ESTÁTICO (SLIDE 2026) ---
+local isStatic = false
+local function toggleStatic(v)
+    isStatic = v
+    local char = lp.Character
+    if not char then return end
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    local anim = char:FindFirstChild("Animate")
+    
+    if v then
+        if anim then anim.Disabled = true end
+        for _, t in pairs(hum:GetPlayingAnimationTracks()) do t:Stop(0.1) end
+    else
+        if anim then anim.Disabled = false end
+    end
+end
+
+-- --- GOD MODE VISÍVEL (FORCEFIELD BLOCK) ---
+local isGod = false
+local godShield = nil
+
+local function toggleGod(v)
+    isGod = v
+    if v then
+        godShield = Instance.new("Part")
+        godShield.Name = "V40_Shield"
+        godShield.Size = Vector3.new(3.5, 5.5, 3.5)
+        godShield.Material = Enum.Material.ForceField -- Visual 2026
+        godShield.Color = Color3.fromRGB(0, 255, 200)
+        godShield.CanCollide = false
+        godShield.Massless = true
+        godShield.Parent = lp.Character.HumanoidRootPart
+        
+        RunService.PostSimulation:Connect(function() -- Task de 2026 (PostSimulation)
+            if isGod and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+                godShield.CFrame = lp.Character.HumanoidRootPart.CFrame
+                for _, p in pairs(lp.Character:GetDescendants()) do
+                    if p:IsA("BasePart") then p.CanTouch = false end
+                end
+            elseif godShield then
+                godShield:Destroy()
+            end
+        end)
+    else
+        if godShield then godShield:Destroy() end
+    end
+end
+
+-- --- CRIAÇÃO DOS BOTÕES ---
+local function createBtn(text, pos, func)
+    local b = Instance.new("TextButton", Main)
+    b.Size = UDim2.new(0.9, 0, 0, 55)
+    b.Position = UDim2.new(0.05, 0, 0, pos)
+    b.Text = text .. ": OFF"
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b)
+    
+    local active = false
+    b.MouseButton1Click:Connect(function()
+        active = not active
+        b.Text = text .. (active and ": ON" or ": OFF")
+        b.BackgroundColor3 = active and Color3.fromRGB(0, 180, 255) or Color3.fromRGB(30, 30, 35)
+        func(active)
+    end)
+end
+
+createBtn("GOD MODE FORCEFIELD", 50, toggleGod)
+createBtn("SLIDE (ESTÁTICO)", 115, toggleStatic)
+
+-- Fechar/Abrir/Arrastar
+local Close = Instance.new("TextButton", Main)
+Close.Size = UDim2.new(0.9, 0, 0, 30)
+Close.Position = UDim2.new(0.05, 0, 0.82, 0)
+Close.Text = "FECHAR"
+Close.BackgroundColor3 = Color3.fromRGB(150, 0, 50)
+Close.MouseButton1Click:Connect(function() Main.Visible = false end)
+OpenBtn.MouseButton1Click:Connect(function() Main.Visible = true end)
+
+local drag, dStart, sPos
+Main.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = true dStart = i.Position sPos = Main.Position end end)
+UserInputService.InputChanged:Connect(function(i) if drag and i.UserInputType == Enum.UserInputType.MouseMovement then local del = i.Position - dStart Main.Position = UDim2.new(sPos.X.Scale, sPos.X.Offset + del.X, sPos.Y.Scale, sPos.Y.Offset + del.Y) end end)
+UserInputService.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end end)
